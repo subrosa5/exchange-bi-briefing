@@ -1,0 +1,248 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обзор работы биржи · 2026-11-29</title><style>:root {
+    color-scheme:light;
+    --ink:#172e3b;
+    --muted:#4e646b;
+    --rule:#cbd8d6;
+    --green:#006552;
+    --paper:#f6f7f3;
+    --white:#fff;
+    --amber:#9a461c;
+}
+* {
+    box-sizing:border-box;
+}
+html {
+    scroll-behavior:smooth;
+}
+body {
+    margin:0;
+    color:var(--ink);
+    background:var(--paper);
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+.shell {
+    max-width:1140px;
+    margin:auto;
+    padding:0 40px;
+}
+header {
+    background:#122f39;
+    color:white;
+    padding:45px 0 42px;
+    border-bottom:5px solid #68c5a2;
+}
+.meta,.sub,.small {
+    font-size:.87rem;
+    color:var(--muted);
+}
+header .meta {
+    color:#c3dfd8;
+}
+.kicker {
+    text-transform:uppercase;
+    letter-spacing:.11em;
+    font-size:.73rem;
+    font-weight:700;
+    color:var(--green);
+}
+header h1 {
+    font-size:clamp(2rem,4vw,3.55rem);
+    line-height:1.04;
+    margin:16px 0 12px;
+    letter-spacing:-.045em;
+}
+h2 {
+    font-size:1.8rem;
+    line-height:1.15;
+    letter-spacing:-.03em;
+    margin:8px 0 18px;
+}
+h3 {
+    font-size:1.18rem;
+    line-height:1.3;
+    margin:0 0 10px;
+}
+p {
+    margin:6px 0 12px;
+}
+nav {
+    display:flex;
+    gap:22px;
+    border-bottom:1px solid var(--rule);
+    padding:16px 0;
+    flex-wrap:wrap;
+}
+a {
+    color:var(--green);
+    text-underline-offset:3px;
+}
+nav a {
+    font-size:.87rem;
+    font-weight:650;
+}
+section {
+    margin:34px 0;
+}
+article {
+    background:var(--white);
+    border:1px solid var(--rule);
+    padding:22px;
+    margin:12px 0;
+    border-radius:4px;
+}
+article .line {
+    margin:6px 0;
+}
+article .ask {
+    margin:13px 0 0;
+    padding-top:10px;
+    border-top:1px solid #e3ebe8;
+}
+.tag {
+    color:var(--green);
+    font-weight:650;
+}
+.cards {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+}
+.card {
+    padding:16px 18px;
+    background:#e6eeea;
+    border-top:3px solid var(--green);
+}
+.big {
+    font-size:1.7rem;
+    font-weight:730;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-.035em;
+}
+.scroll {
+    overflow-x:auto;
+}
+table {
+    width:100%;
+    border-collapse:collapse;
+    font-variant-numeric:tabular-nums;
+    background:var(--white);
+}
+td,th {
+    padding:10px 12px;
+    text-align:right;
+    border-bottom:1px solid var(--rule);
+    font-size:.88rem;
+}
+th {
+    background:#e7eeeb;
+    color:#324f53;
+}
+th:first-child,td:first-child {
+    text-align:left;
+}
+.alert {
+    color:var(--amber);
+    font-weight:700;
+}
+.ok {
+    color:var(--muted);
+}
+details {
+    border-bottom:1px solid var(--rule);
+    padding:12px 4px;
+}
+summary {
+    cursor:pointer;
+    color:var(--green);
+    font-weight:650;
+}
+details:target {
+    background:#eaf1ee;
+}
+footer {
+    margin:55px 0 36px;
+    color:var(--muted);
+    font-size:.85rem;
+}
+.chart {
+    display:flex;
+    align-items:end;
+    gap:5px;
+    height:85px;
+    margin:16px 0 2px;
+}
+.chart span {
+    background:#98bfb1;
+    flex:1;
+    min-width:3px;
+}
+.chart span:last-child {
+    background:var(--green);
+}
+.ends {
+    display:flex;
+    justify-content:space-between;
+    font-size:.75rem;
+    color:var(--muted);
+}
+@media(max-width:700px) {
+    .shell {
+        padding:0 16px;
+    }
+    .cards {
+        grid-template-columns:1fr;
+    }
+    nav {
+        gap:12px;
+    }
+    td,th {
+        padding:7px;
+    }
+    article {
+        padding:14px;
+    }
+}
+@media print {
+    body {
+        background:white;
+    }
+    header {
+        padding:12px 0;
+        background:white;
+        color:var(--ink);
+    }
+    header .meta {
+        color:var(--muted);
+    }
+    nav {
+        display:none;
+    }
+    section {
+        margin:16px 0;
+    }
+    article,.card {
+        break-inside:avoid;
+    }
+    .shell {
+        padding:0;
+    }
+    details {
+        display:none;
+    }
+}
+</style>
+<header><div class="shell"><div class="meta">СИНТЕТИЧЕСКИЕ ДАННЫЕ &nbsp; / &nbsp; Демонстрационная биржа · все каналы</div>
+<h1>Еженедельный обзор биржи</h1><div class="meta">23.11 – 29.11.2026 · UTC &nbsp; | &nbsp; 3 источника · 9 показателей</div></div></header>
+<main class="shell"><nav><a href="#brief">Что обсудить</a><a href="#all">Все показатели</a><a href="#forecast">Прогноз нагрузки</a><a href="#sources">Исходные цифры</a></nav>
+<section><div class="cards"><div class='card'><div>Торговый оборот</div><div class='big'>4 396 762 USDT</div><div class='small'>Неделей ранее: 3 613 060</div></div><div class='card'><div>Доля выводов дольше часа</div><div class='big'>9,3 %</div><div class='small'>Неделей ранее: 2,9</div></div><div class='card'><div>Обращения в поддержку</div><div class='big'>902 шт.</div><div class='small'>Неделей ранее: 727</div></div></div></section><section id="brief"><div class="kicker">Записка руководителю</div><h2>Что обсудить на планёрке</h2>
+<p class="sub">Локальная LLM · сохранённый результат для этих данных · qwen2.5-coder:7b. Цифры сопоставляют две полные недели.</p><article><h3>Резюме модели</h3><p>Оборот вырос, а торговые комиссии снизились. Одновременно выросли доли долгих выводов и обращений о выводах.</p><div class='small'>Сверить: <a href='#m-volume'>Торговый оборот</a> · <a href='#m-fees'>Комиссии от торгов</a> · <a href='#m-yield_bps'>Комиссии на единицу оборота</a> · <a href='#m-late_share'>Доля выводов дольше часа</a> · <a href='#m-ticket_share'>Доля обращений о выводах</a></div></article><article><h3>Оборот вырос, а торговые комиссии снизились</h3><div class='line'><a href='#m-volume'>Торговый оборот</a> &nbsp; 3 613 060,00 → <b>4 396 762,00 USDT</b></div><div class='line'><a href='#m-fees'>Комиссии от торгов</a> &nbsp; 3 613,05 → <b>3 077,74 USDT</b></div><div class='line'><a href='#m-yield_bps'>Комиссии на единицу оборота</a> &nbsp; 10,00 → <b>7,00 б.п.</b></div><p><b>Для бизнеса.</b> Рост оборота сам по себе завышает впечатление о динамике комиссионных поступлений.</p><p class='ask'><span class='tag'>Вопрос на планёрку</span> &nbsp;Как изменились доли оборота по тарифам и торговым парам?</p></article><article><h3>Одновременно выросли доли долгих выводов и обращений о выводах</h3><div class='line'><a href='#m-late_share'>Доля выводов дольше часа</a> &nbsp; 2,93 → <b>9,31 %</b></div><div class='line'><a href='#m-ticket_share'>Доля обращений о выводах</a> &nbsp; 12,93 → <b>30,38 %</b></div><p><b>Для бизнеса.</b> Руководителям выплат и поддержки стоит проверить одни и те же каналы и периоды.</p><p class='ask'><span class='tag'>Вопрос на планёрку</span> &nbsp;Совпадают ли даты задержек и обращений по отдельным каналам вывода?</p></article></section>
+<section id="all"><h2>Все показатели</h2><p class="sub">Сигнал возникает при выходе за порог относительно прошлой недели или медианы восьми предыдущих недель.</p>
+<div class='scroll'><table><thead><tr><th scope='col'>Показатель</th><th scope='col'>Единица</th><th scope='col'>Было</th><th scope='col'>Стало</th><th scope='col'>Медиана</th><th scope='col'>Сигнал</th></tr></thead><tbody><tr><td><a href='#m-volume'>Торговый оборот</a></td><td>USDT</td><td>3 613 060,00</td><td>4 396 762,00</td><td>3 510 013,00</td><td><span class='alert'>Отклонение</span></td></tr><tr><td><a href='#m-fees'>Комиссии от торгов</a></td><td>USDT</td><td>3 613,05</td><td>3 077,74</td><td>3 510,01</td><td><span class='ok'>В пределах порога</span></td></tr><tr><td><a href='#m-yield_bps'>Комиссии на единицу оборота</a></td><td>б.п.</td><td>10,00</td><td>7,00</td><td>10,00</td><td><span class='alert'>Отклонение</span></td></tr><tr><td><a href='#m-requests'>Заявки на вывод</a></td><td>шт.</td><td>6 015,00</td><td>6 066,00</td><td>5 870,50</td><td><span class='ok'>В пределах порога</span></td></tr><tr><td><a href='#m-late'>Выводы дольше часа</a></td><td>шт.</td><td>176,00</td><td>565,00</td><td>170,50</td><td><span class='alert'>Отклонение</span></td></tr><tr><td><a href='#m-late_share'>Доля выводов дольше часа</a></td><td>%</td><td>2,93</td><td>9,31</td><td>2,89</td><td><span class='alert'>Отклонение</span></td></tr><tr><td><a href='#m-tickets'>Обращения в поддержку</a></td><td>шт.</td><td>727,00</td><td>902,00</td><td>652,50</td><td><span class='alert'>Отклонение</span></td></tr><tr><td><a href='#m-withdrawal_tickets'>Обращения о выводах</a></td><td>шт.</td><td>94,00</td><td>274,00</td><td>99,00</td><td><span class='alert'>Отклонение</span></td></tr><tr><td><a href='#m-ticket_share'>Доля обращений о выводах</a></td><td>%</td><td>12,93</td><td>30,38</td><td>15,40</td><td><span class='alert'>Отклонение</span></td></tr></tbody></table></div></section>
+<section id="forecast"><div class="kicker">Планирование поддержки</div><h2>800 обращений на неделю 30.11 – 06.12.2026</h2>
+<p>Линейная регрессия по неделям. История обращений по полным неделям:</p><div class="chart" role="img" aria-label="Обращения за тринадцать полных недель"><span style="height:61.20%" title="2026-08-31 · 552"></span><span style="height:63.41%" title="2026-09-07 · 572"></span><span style="height:65.63%" title="2026-09-14 · 592"></span><span style="height:65.30%" title="2026-09-21 · 589"></span><span style="height:68.96%" title="2026-09-28 · 622"></span><span style="height:69.18%" title="2026-10-05 · 624"></span><span style="height:71.06%" title="2026-10-12 · 641"></span><span style="height:71.95%" title="2026-10-19 · 649"></span><span style="height:72.73%" title="2026-10-26 · 656"></span><span style="height:77.05%" title="2026-11-02 · 695"></span><span style="height:78.38%" title="2026-11-09 · 707"></span><span style="height:80.60%" title="2026-11-16 · 727"></span><span style="height:100.00%" title="2026-11-23 · 902"></span></div><div class="ends"><span>2026-08-31</span><span>2026-11-23</span></div>
+<p>Средняя абсолютная ошибка на четырёх неделях выбора: прошлое значение — 19,5, регрессия — 13,5 обращения. На отдельной последней неделе выбранный метод ошибся на <b>169</b>.</p>
+<div class='scroll'><table><thead><tr><th scope='col'>Начало недели</th><th scope='col'>Факт</th><th scope='col'>Прошлая неделя</th><th scope='col'>Регрессия</th><th scope='col'>Назначение</th></tr></thead><tbody><tr><td>2026-10-26</td><td>656</td><td>649</td><td>667</td><td>Выбор метода</td></tr><tr><td>2026-11-02</td><td>695</td><td>656</td><td>676</td><td>Выбор метода</td></tr><tr><td>2026-11-09</td><td>707</td><td>695</td><td>696</td><td>Выбор метода</td></tr><tr><td>2026-11-16</td><td>727</td><td>707</td><td>714</td><td>Выбор метода</td></tr><tr><td>2026-11-23</td><td>902</td><td>727</td><td>733</td><td>Отдельная проверка</td></tr></tbody></table></div></section>
+<section id="sources"><h2>Откуда взялись цифры</h2><p class="sub">Полный период проверки — 91 день. Для сверки каждого сравнения доступны оба набора из семи дневных значений.</p><details id='m-volume'><summary>Торговый оборот · USDT</summary><p>Сумма «Оборот USDT» за неделю. Источник: trading.csv / Оборот USDT.</p><p>Предыдущая неделя: 3 613 060,00; отчётная: 4 396 762,00. Медиана предыдущих восьми недель: 3 510 013,00.</p><div class='scroll'><table><thead><tr><th scope='col'>День</th><th scope='col'>Оборот USDT</th></tr></thead><tbody><tr><td>2026-11-16</td><td>534 180,00</td></tr><tr><td>2026-11-17</td><td>542 324,00</td></tr><tr><td>2026-11-18</td><td>534 391,00</td></tr><tr><td>2026-11-19</td><td>533 852,00</td></tr><tr><td>2026-11-20</td><td>538 976,00</td></tr><tr><td>2026-11-21</td><td>452 244,00</td></tr><tr><td>2026-11-22</td><td>477 093,00</td></tr><tr><td>2026-11-23</td><td>645 743,00</td></tr><tr><td>2026-11-24</td><td>650 248,00</td></tr><tr><td>2026-11-25</td><td>654 251,00</td></tr><tr><td>2026-11-26</td><td>658 322,00</td></tr><tr><td>2026-11-27</td><td>642 292,00</td></tr><tr><td>2026-11-28</td><td>579 753,00</td></tr><tr><td>2026-11-29</td><td>566 153,00</td></tr></tbody></table></div></details><details id='m-fees'><summary>Комиссии от торгов · USDT</summary><p>Сумма «Комиссии USDT» за неделю. Источник: trading.csv / Комиссии USDT.</p><p>Предыдущая неделя: 3 613,05; отчётная: 3 077,74. Медиана предыдущих восьми недель: 3 510,01.</p><div class='scroll'><table><thead><tr><th scope='col'>День</th><th scope='col'>Комиссии USDT</th></tr></thead><tbody><tr><td>2026-11-16</td><td>534,18</td></tr><tr><td>2026-11-17</td><td>542,32</td></tr><tr><td>2026-11-18</td><td>534,39</td></tr><tr><td>2026-11-19</td><td>533,85</td></tr><tr><td>2026-11-20</td><td>538,98</td></tr><tr><td>2026-11-21</td><td>452,24</td></tr><tr><td>2026-11-22</td><td>477,09</td></tr><tr><td>2026-11-23</td><td>452,02</td></tr><tr><td>2026-11-24</td><td>455,17</td></tr><tr><td>2026-11-25</td><td>457,98</td></tr><tr><td>2026-11-26</td><td>460,83</td></tr><tr><td>2026-11-27</td><td>449,60</td></tr><tr><td>2026-11-28</td><td>405,83</td></tr><tr><td>2026-11-29</td><td>396,31</td></tr></tbody></table></div></details><details id='m-yield_bps'><summary>Комиссии на единицу оборота · б.п.</summary><p>Сумма «Комиссии USDT» за неделю / сумма «Оборот USDT» × 10000. Источник: trading.csv / Комиссии USDT · trading.csv / Оборот USDT.</p><p>Предыдущая неделя: 10,00; отчётная: 7,00. Медиана предыдущих восьми недель: 10,00.</p><div class='scroll'><table><thead><tr><th scope='col'>День</th><th scope='col'>Комиссии USDT</th><th scope='col'>Оборот USDT</th></tr></thead><tbody><tr><td>2026-11-16</td><td>534,18</td><td>534 180,00</td></tr><tr><td>2026-11-17</td><td>542,32</td><td>542 324,00</td></tr><tr><td>2026-11-18</td><td>534,39</td><td>534 391,00</td></tr><tr><td>2026-11-19</td><td>533,85</td><td>533 852,00</td></tr><tr><td>2026-11-20</td><td>538,98</td><td>538 976,00</td></tr><tr><td>2026-11-21</td><td>452,24</td><td>452 244,00</td></tr><tr><td>2026-11-22</td><td>477,09</td><td>477 093,00</td></tr><tr><td>2026-11-23</td><td>452,02</td><td>645 743,00</td></tr><tr><td>2026-11-24</td><td>455,17</td><td>650 248,00</td></tr><tr><td>2026-11-25</td><td>457,98</td><td>654 251,00</td></tr><tr><td>2026-11-26</td><td>460,83</td><td>658 322,00</td></tr><tr><td>2026-11-27</td><td>449,60</td><td>642 292,00</td></tr><tr><td>2026-11-28</td><td>405,83</td><td>579 753,00</td></tr><tr><td>2026-11-29</td><td>396,31</td><td>566 153,00</td></tr></tbody></table></div></details><details id='m-requests'><summary>Заявки на вывод · шт.</summary><p>Сумма «requested» за неделю. Источник: payments.csv / requested.</p><p>Предыдущая неделя: 6 015,00; отчётная: 6 066,00. Медиана предыдущих восьми недель: 5 870,50.</p><div class='scroll'><table><thead><tr><th scope='col'>День</th><th scope='col'>requested</th></tr></thead><tbody><tr><td>2026-11-16</td><td>864,00</td></tr><tr><td>2026-11-17</td><td>871,00</td></tr><tr><td>2026-11-18</td><td>838,00</td></tr><tr><td>2026-11-19</td><td>828,00</td></tr><tr><td>2026-11-20</td><td>896,00</td></tr><tr><td>2026-11-21</td><td>825,00</td></tr><tr><td>2026-11-22</td><td>893,00</td></tr><tr><td>2026-11-23</td><td>822,00</td></tr><tr><td>2026-11-24</td><td>846,00</td></tr><tr><td>2026-11-25</td><td>843,00</td></tr><tr><td>2026-11-26</td><td>889,00</td></tr><tr><td>2026-11-27</td><td>875,00</td></tr><tr><td>2026-11-28</td><td>895,00</td></tr><tr><td>2026-11-29</td><td>896,00</td></tr></tbody></table></div></details><details id='m-late'><summary>Выводы дольше часа · шт.</summary><p>Сумма «over_60m» за неделю. Источник: payments.csv / over_60m.</p><p>Предыдущая неделя: 176,00; отчётная: 565,00. Медиана предыдущих восьми недель: 170,50.</p><div class='scroll'><table><thead><tr><th scope='col'>День</th><th scope='col'>over_60m</th></tr></thead><tbody><tr><td>2026-11-16</td><td>23,00</td></tr><tr><td>2026-11-17</td><td>25,00</td></tr><tr><td>2026-11-18</td><td>26,00</td></tr><tr><td>2026-11-19</td><td>22,00</td></tr><tr><td>2026-11-20</td><td>29,00</td></tr><tr><td>2026-11-21</td><td>25,00</td></tr><tr><td>2026-11-22</td><td>26,00</td></tr><tr><td>2026-11-23</td><td>77,00</td></tr><tr><td>2026-11-24</td><td>79,00</td></tr><tr><td>2026-11-25</td><td>76,00</td></tr><tr><td>2026-11-26</td><td>86,00</td></tr><tr><td>2026-11-27</td><td>81,00</td></tr><tr><td>2026-11-28</td><td>86,00</td></tr><tr><td>2026-11-29</td><td>80,00</td></tr></tbody></table></div></details><details id='m-late_share'><summary>Доля выводов дольше часа · %</summary><p>Сумма «over_60m» за неделю / сумма «requested» × 100. Источник: payments.csv / over_60m · payments.csv / requested.</p><p>Предыдущая неделя: 2,93; отчётная: 9,31. Медиана предыдущих восьми недель: 2,89.</p><div class='scroll'><table><thead><tr><th scope='col'>День</th><th scope='col'>over_60m</th><th scope='col'>requested</th></tr></thead><tbody><tr><td>2026-11-16</td><td>23,00</td><td>864,00</td></tr><tr><td>2026-11-17</td><td>25,00</td><td>871,00</td></tr><tr><td>2026-11-18</td><td>26,00</td><td>838,00</td></tr><tr><td>2026-11-19</td><td>22,00</td><td>828,00</td></tr><tr><td>2026-11-20</td><td>29,00</td><td>896,00</td></tr><tr><td>2026-11-21</td><td>25,00</td><td>825,00</td></tr><tr><td>2026-11-22</td><td>26,00</td><td>893,00</td></tr><tr><td>2026-11-23</td><td>77,00</td><td>822,00</td></tr><tr><td>2026-11-24</td><td>79,00</td><td>846,00</td></tr><tr><td>2026-11-25</td><td>76,00</td><td>843,00</td></tr><tr><td>2026-11-26</td><td>86,00</td><td>889,00</td></tr><tr><td>2026-11-27</td><td>81,00</td><td>875,00</td></tr><tr><td>2026-11-28</td><td>86,00</td><td>895,00</td></tr><tr><td>2026-11-29</td><td>80,00</td><td>896,00</td></tr></tbody></table></div></details><details id='m-tickets'><summary>Обращения в поддержку · шт.</summary><p>Сумма «Все обращения» за неделю. Источник: support.csv / Все обращения.</p><p>Предыдущая неделя: 727,00; отчётная: 902,00. Медиана предыдущих восьми недель: 652,50.</p><div class='scroll'><table><thead><tr><th scope='col'>День</th><th scope='col'>Все обращения</th></tr></thead><tbody><tr><td>2026-11-16</td><td>102,00</td></tr><tr><td>2026-11-17</td><td>105,00</td></tr><tr><td>2026-11-18</td><td>102,00</td></tr><tr><td>2026-11-19</td><td>99,00</td></tr><tr><td>2026-11-20</td><td>107,00</td></tr><tr><td>2026-11-21</td><td>105,00</td></tr><tr><td>2026-11-22</td><td>107,00</td></tr><tr><td>2026-11-23</td><td>126,00</td></tr><tr><td>2026-11-24</td><td>129,00</td></tr><tr><td>2026-11-25</td><td>133,00</td></tr><tr><td>2026-11-26</td><td>124,00</td></tr><tr><td>2026-11-27</td><td>132,00</td></tr><tr><td>2026-11-28</td><td>133,00</td></tr><tr><td>2026-11-29</td><td>125,00</td></tr></tbody></table></div></details><details id='m-withdrawal_tickets'><summary>Обращения о выводах · шт.</summary><p>Сумма «Вопрос о выводе» за неделю. Источник: support.csv / Вопрос о выводе.</p><p>Предыдущая неделя: 94,00; отчётная: 274,00. Медиана предыдущих восьми недель: 99,00.</p><div class='scroll'><table><thead><tr><th scope='col'>День</th><th scope='col'>Вопрос о выводе</th></tr></thead><tbody><tr><td>2026-11-16</td><td>14,00</td></tr><tr><td>2026-11-17</td><td>16,00</td></tr><tr><td>2026-11-18</td><td>15,00</td></tr><tr><td>2026-11-19</td><td>11,00</td></tr><tr><td>2026-11-20</td><td>13,00</td></tr><tr><td>2026-11-21</td><td>11,00</td></tr><tr><td>2026-11-22</td><td>14,00</td></tr><tr><td>2026-11-23</td><td>37,00</td></tr><tr><td>2026-11-24</td><td>37,00</td></tr><tr><td>2026-11-25</td><td>43,00</td></tr><tr><td>2026-11-26</td><td>39,00</td></tr><tr><td>2026-11-27</td><td>38,00</td></tr><tr><td>2026-11-28</td><td>40,00</td></tr><tr><td>2026-11-29</td><td>40,00</td></tr></tbody></table></div></details><details id='m-ticket_share'><summary>Доля обращений о выводах · %</summary><p>Сумма «Вопрос о выводе» за неделю / сумма «Все обращения» × 100. Источник: support.csv / Вопрос о выводе · support.csv / Все обращения.</p><p>Предыдущая неделя: 12,93; отчётная: 30,38. Медиана предыдущих восьми недель: 15,40.</p><div class='scroll'><table><thead><tr><th scope='col'>День</th><th scope='col'>Вопрос о выводе</th><th scope='col'>Все обращения</th></tr></thead><tbody><tr><td>2026-11-16</td><td>14,00</td><td>102,00</td></tr><tr><td>2026-11-17</td><td>16,00</td><td>105,00</td></tr><tr><td>2026-11-18</td><td>15,00</td><td>102,00</td></tr><tr><td>2026-11-19</td><td>11,00</td><td>99,00</td></tr><tr><td>2026-11-20</td><td>13,00</td><td>107,00</td></tr><tr><td>2026-11-21</td><td>11,00</td><td>105,00</td></tr><tr><td>2026-11-22</td><td>14,00</td><td>107,00</td></tr><tr><td>2026-11-23</td><td>37,00</td><td>126,00</td></tr><tr><td>2026-11-24</td><td>37,00</td><td>129,00</td></tr><tr><td>2026-11-25</td><td>43,00</td><td>133,00</td></tr><tr><td>2026-11-26</td><td>39,00</td><td>124,00</td></tr><tr><td>2026-11-27</td><td>38,00</td><td>132,00</td></tr><tr><td>2026-11-28</td><td>40,00</td><td>133,00</td></tr><tr><td>2026-11-29</td><td>40,00</td><td>125,00</td></tr></tbody></table></div></details></section>
+<footer>Отчёт по агрегированным управленческим данным · дата среза 2026-11-29 · текущие пороги и определения заданы в словаре проекта.</footer></main>
+<script>function reveal(){const el=document.getElementById(location.hash.slice(1));if(el && el.tagName==='DETAILS'){el.open=true;el.scrollIntoView();}}window.addEventListener('hashchange',reveal);window.addEventListener('DOMContentLoaded',reveal);document.addEventListener('click',e=>{const a=e.target.closest('a');if(a && a.hash && a.hash===location.hash)reveal();});</script></html>

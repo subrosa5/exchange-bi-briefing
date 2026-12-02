@@ -1,0 +1,18 @@
+{
+  "scope": "Демонстрационная биржа · все каналы",
+  "timezone": "UTC",
+  "sources": [
+    {
+      "id": "trading", "name": "Торги", "file": "trading.csv", "view": "bi_trading_daily",
+      "date": "День", "fields": {"volume": "Оборот USDT", "fees": "Комиссии USDT"}
+    },
+    {
+      "id": "payments", "name": "Выводы", "file": "payments.csv", "view": "bi_payments_daily",
+      "date": "date", "fields": {"requests": "requested", "late": "over_60m"}
+    },
+    {
+      "id": "support", "name": "Поддержка", "file": "support.csv", "view": "bi_support_daily",
+      "date": "Дата UTC", "fields": {"tickets": "Все обращения", "withdrawal_tickets": "Вопрос о выводе"}
+    }
+  ]
+}
