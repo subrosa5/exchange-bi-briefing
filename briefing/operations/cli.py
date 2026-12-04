@@ -16,7 +16,7 @@ from .context import market, priorities, scenario, comparisons, load_own
 from .display import render_daily
 from .finance import EXAMPLE_ASOF, LABELS, TZ, example, finance
 from .monitor import snapshot
-from .sources import timestamp
+from .sources import BY_ID, timestamp
 
 
 def daily(argv):
@@ -76,7 +76,7 @@ def daily(argv):
         from .ai import explain
 
         fin["ai"] = explain(fin, signals, args.model, args.port)
-    adjusted = scenario(fin, args.scenario, ext) if args.scenario else {}
+    adjusted = scenario(fin, args.scenario, ext, args.db) if args.scenario else {}
     output = args.out.resolve()
     runs = output / "runs"
     runs.mkdir(parents=True, exist_ok=True)
@@ -124,10 +124,121 @@ def daily(argv):
         )
         write_csv(
             stage / "priorities.csv",
-            ["rank", "segment_or_source", "title", "owner", "basis", "next_check"],
             [
-                [s[k] for k in ("rank", "area", "title", "owner", "reason", "check")]
+                "rank",
+                "segment_or_source",
+                "title",
+                "owner",
+                "basis",
+                "next_check",
+                "margin_shortfall_rub",
+                "alert_id",
+                "source_url",
+            ],
+            [
+                [
+                    s["rank"],
+                    s["area"],
+                    s["title"],
+                    s["owner"],
+                    s["reason"],
+                    s["check"],
+                    s.get("margin_shortfall_rub"),
+                    s.get("alert_id"),
+                    s.get("url"),
+                ]
                 for s in signals
+            ],
+        )
+        events = [*ext["events"], *ext.get("reviewed", [])]
+        write_csv(
+            stage / "regulatory.csv",
+            [
+                "alert_id",
+                "source",
+                "region",
+                "title",
+                "url",
+                "stage",
+                "published",
+                "effective",
+                "first_detected_utc",
+                "submitted_to_macos_utc",
+                "acknowledged_utc",
+                "priority",
+                "initial_load",
+            ],
+            [
+                [
+                    e["id"],
+                    e["source"],
+                    BY_ID[e["source"]].region,
+                    e["body"]["title"],
+                    e["body"]["url"],
+                    e["body"]["stage"],
+                    e["body"]["published"],
+                    e["body"]["effective"],
+                    e["first_detected"],
+                    e["submitted"],
+                    e["ack"],
+                    e["level"],
+                    e["bootstrap"],
+                ]
+                for e in events
+            ],
+        )
+        write_csv(
+            stage / "source_health.csv",
+            [
+                "source",
+                "name",
+                "attempt_utc",
+                "last_success_utc",
+                "error",
+                "coverage_gap",
+            ],
+            [
+                [
+                    h["source"],
+                    BY_ID[h["source"]].name,
+                    h["attempt"],
+                    h["success"],
+                    h["error"],
+                    h["gap"],
+                ]
+                for h in ext["health"]
+            ],
+        )
+        write_csv(
+            stage / "market.csv",
+            [
+                "source",
+                "pair",
+                "bid",
+                "ask",
+                "size_usdt",
+                "sell_vwap",
+                "buy_vwap",
+                "source_time",
+                "seen_utc",
+                "fresh",
+                "selected_fx_reference",
+            ],
+            [
+                [
+                    q["source"],
+                    q["pair"],
+                    q["bid"],
+                    q["ask"],
+                    q.get("reference_size"),
+                    q.get("sell_vwap"),
+                    q.get("buy_vwap"),
+                    q["source_time"],
+                    q["seen"],
+                    int(q["source"] in prices["fresh"]),
+                    int(q["source"] == prices["fx_source"]),
+                ]
+                for q in ext["quotes"]
             ],
         )
         import hashlib

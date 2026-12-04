@@ -52,6 +52,14 @@ def public_section(ext, prices, asof):
                 for r in ext["coverage"]
             ],
         )
+    if ext.get("archive_days"):
+        body += "<h3>Сверенные дни официальных каталогов</h3>" + table(
+            ["Каталог", "Дата публикации", "Уникальных документов", "Завершено, UTC"],
+            [
+                [esc(r["region"]), esc(r["day"]), r["items"], esc(r["finished"])]
+                for r in ext["archive_days"]
+            ],
+        )
     body += "<h3>Рыночные ориентиры</h3>"
     rows = []
     for q in ext["quotes"]:
@@ -74,15 +82,20 @@ def public_section(ext, prices, asof):
             "Пара",
             "Bid",
             "Ask",
-            "Продажа 1 000 USDT, ₽",
-            "Покупка 1 000 USDT, ₽",
+            "Продажа 1 000 USDT, ₽/USDT",
+            "Покупка 1 000 USDT, ₽/USDT",
             "Дата источника",
             "Получено, UTC",
             "Состояние",
         ],
         rows,
     )
-    body += f"<p>Расчётный ориентир USDT/RUB: {number(prices['cross'], 4)}. Бирж USDT/USD: {prices['usd_sources']}. Дата официального курса USD/RUB: {esc(prices['fx_date'] or '—')}. Прямой стакан показан отдельно, когда источник доступен.</p>"
+    fx_source = (
+        BY_ID[prices["fx_source"]].name
+        if prices.get("fx_source")
+        else "нет свежего значения"
+    )
+    body += f"<p>Расчётный ориентир USDT/RUB: {number(prices['cross'], 4)}. Бирж USDT/USD: {prices['usd_sources']}. Валютная составляющая: {esc(fx_source)}, дата {esc(prices['fx_date'] or '—')}. Для оценки сделки используется прямой стакан и его глубина.</p>"
     body += f"<h3>Очередь комплаенса · {ext['total']} открытых</h3><p>Первые 50 карточек. В очереди также отмечены находки при первоначальной загрузке архива.</p>"
     rows = []
     for e in ext["events"][:50]:
@@ -96,10 +109,11 @@ def public_section(ext, prices, asof):
                 esc(doc["published"] or "не указано"),
                 esc(doc["effective"] or "нужна проверка"),
                 esc(e.get("detected", e["seen"])),
-                "Архив" if e["bootstrap"] else esc(e["level"]),
+                esc(e.get("submitted") or "—"),
+                esc(e["level"]) + (" · архив" if e["bootstrap"] else ""),
             ]
         )
-    return body + table(
+    body += table(
         [
             "№",
             "Регион",
@@ -108,10 +122,61 @@ def public_section(ext, prices, asof):
             "Публикация / метка ленты",
             "Действует с",
             "Обнаружено, UTC",
-            "Вход",
+            "Передано в macOS, UTC",
+            "Приоритет",
         ],
         rows,
     )
+    current_alerts = [
+        e for e in [*ext["events"], *ext.get("reviewed", [])] if not e["bootstrap"]
+    ]
+    delays = []
+    for event in current_alerts:
+        try:
+            lag = (
+                timestamp(event["first_detected"])
+                - timestamp(event["body"]["published"])
+            ).total_seconds() / 60
+        except (ValueError, KeyError):
+            continue
+        if lag >= 0:
+            delays.append(lag)
+    if current_alerts:
+        within = sum(lag <= 60 for lag in delays)
+        body += (
+            f"<p>Публикации текущих версий с измеримой задержкой: {len(delays)} из {len(current_alerts)}. "
+            f"Обнаружены в пределах часа от временной метки издателя: {within} из {len(delays)}. "
+            "В подсчёт входят карточки с точным временем и без отметки первоначальной загрузки.</p>"
+        )
+    attempts = ext.get("notification_attempts", [])
+    if attempts:
+        body += "<h3>Последние попытки уведомления</h3>" + table(
+            ["Время UTC", "Результат", "Подробности"],
+            [
+                [
+                    esc(a["at"]),
+                    "Принято macOS" if a["success"] else "Требует повтора",
+                    esc(a["detail"]),
+                ]
+                for a in attempts
+            ],
+        )
+    if ext.get("reviewed"):
+        body += "<h3>Завершённые разборы · последние 20</h3>" + table(
+            ["Карточка", "Обнаружено, UTC", "macOS приняла, UTC", "Разобрано, UTC"],
+            [
+                [
+                    r["id"],
+                    esc(r["first_detected"]),
+                    esc(r.get("submitted") or "—"),
+                    esc(r["ack"]),
+                ]
+                for r in sorted(ext["reviewed"], key=lambda r: r["ack"], reverse=True)[
+                    :20
+                ]
+            ],
+        )
+    return body
 
 
 def page(title, stamp, sections, reload=False):

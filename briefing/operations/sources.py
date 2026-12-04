@@ -86,6 +86,20 @@ SOURCES = [
         "inspection",
     ),
     Source(
+        "us_ofac",
+        "США",
+        "OFAC · официальные сообщения о санкциях",
+        "https://ofac.treasury.gov/recent-actions",
+        "ofac",
+    ),
+    Source(
+        "nbrb_fx",
+        "Рынок",
+        "НБРБ · расчёт USD/RUB через BYN",
+        "https://api.nbrb.by/exrates/rates?periodicity=0",
+        "nbrb",
+    ),
+    Source(
         "kraken",
         "Рынок",
         "Kraken · USDT/USD",
@@ -271,8 +285,37 @@ def fetch_url(source, url):
 
 def documents(source, raw):
     result = []
-    if source.kind in {"fr", "inspection"}:
+    if source.kind == "ofac":
+        # В официальном каталоге каждое сообщение имеет датированную ссылку, в т.ч. с суффиксом.
+        links = re.findall(
+            r'<a\b[^>]*href="(/recent-actions/(\d{8})(?:[-_][a-zA-Z0-9-]+)?)"[^>]*>(.*?)</a>',
+            raw.decode("utf-8"),
+            re.I | re.S,
+        )
+        seen = set()
+        for path, stamp, title in links:
+            if path in seen:
+                continue
+            seen.add(path)
+            result.append(
+                {
+                    "key": path,
+                    "url": "https://ofac.treasury.gov" + path,
+                    "published": datetime.strptime(stamp, "%Y%m%d").date().isoformat(),
+                    "title": clean(title),
+                    "description": "Сообщение OFAC о санкционной программе",
+                    "stage": "Публикация OFAC",
+                    "effective": "",
+                }
+            )
+    elif source.kind in {"fr", "inspection"}:
         payload = json.loads(raw)
+        if (
+            source.kind == "inspection"
+            and payload["results"] == []
+            and payload.get("count", 0) == 0
+        ):
+            return []
         for item in payload["results"]:
             result.append(
                 {
@@ -342,7 +385,28 @@ def vwap(levels, size, reverse):
 def quote(source, raw):
     source_time = ""
     depth = {}
-    if source.kind == "fx":
+    if source.kind == "nbrb":
+        currencies = {}
+        for row in json.loads(raw):
+            code = row["Cur_Abbreviation"]
+            if code not in {"USD", "RUB"}:
+                continue
+            rate, scale = float(row["Cur_OfficialRate"]), int(row["Cur_Scale"])
+            if code in currencies or not math.isfinite(rate) or rate <= 0 or scale <= 0:
+                raise ValueError("Некорректный курс или номинал НБРБ")
+            currencies[code] = (
+                rate / scale,
+                datetime.fromisoformat(row["Date"]).date().isoformat(),
+            )
+        if (
+            set(currencies) != {"USD", "RUB"}
+            or currencies["USD"][1] != currencies["RUB"][1]
+        ):
+            raise ValueError("Нужны USD и RUB НБРБ за одну дату")
+        bid = ask = currencies["USD"][0] / currencies["RUB"][0]
+        source_time = currencies["USD"][1]
+        pair = "USD/RUB"
+    elif source.kind == "fx":
         root = ET.fromstring(raw)
         usd = next(
             (v for v in root.findall("Valute") if v.findtext("CharCode") == "USD"), None

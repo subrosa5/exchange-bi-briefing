@@ -17,6 +17,7 @@ HOSTS = (
     "europa.eu",
     "federalregister.gov",
     "govinfo.gov",
+    "ofac.treasury.gov",
 )
 
 
@@ -116,7 +117,8 @@ def enrich(db, budget, reader=download_text):
     now = utcnow()
     pending = db.execute(
         """SELECT v.* FROM versions v JOIN docs d ON v.source=d.source AND v.key=d.key AND v.digest=d.digest
-        LEFT JOIN texts t ON t.version=v.id WHERE t.version IS NULL OR (t.error IS NOT NULL AND t.retry<=?)
+        LEFT JOIN texts t ON t.version=v.id WHERE (t.version IS NULL OR (t.error IS NOT NULL AND t.retry<=?))
+        AND v.id=(SELECT x.id FROM versions x WHERE x.source=v.source AND x.key=v.key ORDER BY x.seen DESC,x.id DESC LIMIT 1)
         ORDER BY v.bootstrap ASC, (v.tags!='[]') DESC, json_extract(v.body,'$.published') DESC, v.id DESC LIMIT ?""",
         (now, budget),
     ).fetchall()

@@ -7,8 +7,9 @@ import sqlite3
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import closing
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
+from . import alerts
 from .sources import (
     BY_ID,
     SOURCES,
@@ -16,7 +17,6 @@ from .sources import (
     documents,
     fetch,
     quote,
-    timestamp,
     utcnow,
 )
 
@@ -26,6 +26,9 @@ CREATE TABLE IF NOT EXISTS docs(source TEXT, key TEXT, digest TEXT, seen TEXT, P
 CREATE TABLE IF NOT EXISTS versions(id INTEGER PRIMARY KEY, source TEXT, key TEXT, digest TEXT, seen TEXT, body TEXT, tags TEXT, bootstrap INTEGER);
 CREATE TABLE IF NOT EXISTS alerts(id INTEGER PRIMARY KEY, version INTEGER UNIQUE, level TEXT, ack TEXT, reviewer TEXT, found TEXT, delivered TEXT);
 CREATE TABLE IF NOT EXISTS texts(version INTEGER PRIMARY KEY, body TEXT, error TEXT, checked TEXT, retry TEXT);
+CREATE TABLE IF NOT EXISTS assessments(id INTEGER PRIMARY KEY,alert INTEGER NOT NULL,segment TEXT NOT NULL,effective TEXT NOT NULL,
+    note TEXT NOT NULL,reviewer TEXT NOT NULL,at TEXT NOT NULL,applicable INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_assessments ON assessments(alert,segment,at,id);
 CREATE TABLE IF NOT EXISTS gap_reviews(source TEXT,at TEXT,reviewer TEXT,note TEXT);
 CREATE TABLE IF NOT EXISTS quotes(source TEXT, seen TEXT, body TEXT, PRIMARY KEY(source,seen));
 CREATE INDEX IF NOT EXISTS ix_versions_seen ON versions(seen);
@@ -40,6 +43,7 @@ def connect(path):
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA journal_mode=WAL")
     db.executescript(SCHEMA)
+    db.executescript(alerts.SCHEMA)
     columns = {r["name"] for r in db.execute("PRAGMA table_info(alerts)")}
     for name in ("found", "delivered"):
         if name not in columns:
@@ -71,14 +75,14 @@ def connect(path):
 
 
 def ingest(db, source, raw, seen, archive=False):
-    legal = source.kind in {"rss", "fr", "inspection"}
+    legal = source.kind in {"rss", "fr", "inspection", "ofac"}
     entries = documents(source, raw) if legal else [quote(source, raw)]
     return save(db, source, entries, seen, legal, archive)
 
 
 def save(db, source, entries, seen, legal, archive):
     previous = db.execute(
-        "SELECT success FROM health WHERE source=?", (source.id,)
+        "SELECT success,count FROM health WHERE source=?", (source.id,)
     ).fetchone()
     bootstrap = archive or not previous or not previous["success"]
     overlap, notices = 0, []
@@ -127,7 +131,13 @@ def save(db, source, entries, seen, legal, archive):
         )
     if archive:
         return notices
-    gap = legal and not bootstrap and overlap == 0
+    gap = (
+        legal
+        and bool(entries)
+        and not bootstrap
+        and bool(previous["count"])
+        and overlap == 0
+    )
     db.execute(
         """INSERT INTO health VALUES(?,?,?,?,?,?)
         ON CONFLICT(source) DO UPDATE SET attempt=excluded.attempt, success=excluded.success,
@@ -137,7 +147,7 @@ def save(db, source, entries, seen, legal, archive):
     return notices
 
 
-def poll(path, sources=SOURCES):
+def poll(path, sources=SOURCES, notify=False):
     failures = 0
     with closing(connect(path)) as db, ThreadPoolExecutor(max_workers=8) as pool:
         jobs = {pool.submit(fetch, s): s for s in sources}
@@ -149,6 +159,7 @@ def poll(path, sources=SOURCES):
                 with db:
                     db.execute("BEGIN IMMEDIATE")
                     notices = ingest(db, source, raw, seen)
+                    alerts.record_health(db, source.id, seen, failed=False)
                 print(f"{source.id}: обновлено", flush=True)
                 for ident, title in notices:
                     print(
@@ -162,8 +173,24 @@ def poll(path, sources=SOURCES):
                         DO UPDATE SET attempt=excluded.attempt,error=excluded.error""",
                         (source.id, seen, str(error)[:350]),
                     )
+                    alerts.record_health(db, source.id, seen, failed=True)
                 print(f"{source.id}: сбой · {error}", flush=True)
+            else:
+                if notify and notices:
+                    alerts.notify_mac(db)
     return failures
+
+
+def quote_at(path, source, as_of):
+    if not path or not path.exists():
+        return None
+    point = as_of.astimezone(timezone.utc).isoformat(timespec="seconds")
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        row = db.execute(
+            "SELECT seen, body FROM quotes WHERE source=? AND seen<=? ORDER BY seen DESC LIMIT 1",
+            (source, point),
+        ).fetchone()
+    return dict(json.loads(row[1]), source=source, seen=row[0]) if row else None
 
 
 def snapshot(path, as_of):
@@ -187,6 +214,37 @@ def snapshot(path, as_of):
             {**dict(r), "body": json.loads(r["body"]), "tags": json.loads(r["tags"])}
             for r in rows
         ]
+        archives = []
+        if db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='archive_days'"
+        ).fetchone():
+            archives = [
+                dict(r)
+                for r in db.execute(
+                    "SELECT * FROM archive_days WHERE finished<=? ORDER BY day DESC,region LIMIT 14",
+                    (point,),
+                )
+            ]
+        sent_times, attempts = alerts.delivery_history(db, point)
+        for event in known:
+            opened = event["first_detected"] if event["ack"] else event["detected"]
+            event["submitted"] = next(
+                (t for t in sent_times.get(event["id"], []) if t >= opened), None
+            )
+        decisions = {}
+        if db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='assessments'"
+        ).fetchone():
+            for row in db.execute(
+                "SELECT * FROM assessments WHERE at<=? ORDER BY at,id", (point,)
+            ):
+                decisions[(row["alert"], row["segment"])] = dict(row)
+        for event in known:
+            event["assessments"] = {
+                seg: item
+                for (alert, seg), item in decisions.items()
+                if alert == event["id"]
+            }
         events = [r for r in known if r["ack"] is None]
         quotes = [
             dict(json.loads(r["body"]), source=r["source"], seen=r["seen"])
@@ -221,41 +279,11 @@ def snapshot(path, as_of):
         "quotes": quotes,
         "total": len(events),
         "coverage": coverage,
+        "archive_days": archives,
+        "notification_attempts": attempts,
+        "reviewed": [r for r in known if r["ack"]],
         "known_alerts": {r["id"]: r["first_detected"] for r in known},
     }
-
-
-def notify_mac(db):
-    import subprocess
-
-    # В первый запуск старые публикации попадают в архив; свежие маркируются по дате издателя.
-    rows = db.execute("""SELECT a.id,v.body,v.bootstrap FROM alerts a JOIN versions v ON v.id=a.version
-        WHERE a.delivered IS NULL AND a.ack IS NULL ORDER BY a.id""").fetchall()
-    pending = []
-    for row in rows:
-        doc = json.loads(row["body"])
-        pub = doc["published"]
-        if row["bootstrap"]:
-            try:
-                recent = (
-                    timedelta(0)
-                    <= datetime.now(timezone.utc) - timestamp(pub)
-                    <= timedelta(hours=24)
-                )
-            except ValueError:
-                recent = False
-            if not recent:
-                continue
-        pending.append(row["id"])
-    if not pending:
-        return
-    script = 'on run argv\ndisplay notification (item 1 of argv) with title "Мониторинг регулирования"\nend run'
-    message = f"Новых публикаций для проверки: {len(pending)}. Откройте локальную очередь комплаенса."
-    subprocess.run(["osascript", "-e", script, message], check=True, timeout=10)
-    with db:
-        db.executemany(
-            "UPDATE alerts SET delivered=? WHERE id=?", [(utcnow(), i) for i in pending]
-        )
 
 
 def main(argv):
@@ -295,10 +323,57 @@ def main(argv):
     p.add_argument(
         "--watch", action="store_true", help="Опрос источников до остановки процесса"
     )
+    p.add_argument(
+        "--reconcile-days",
+        type=int,
+        help="Сверять каталоги РФ и Federal Register за последние закрытые дни, по странице за цикл",
+    )
     p.add_argument("--interval", type=int, default=300)
     p.add_argument("--ack", type=int, help="Подтвердить разбор конкретного уведомления")
     p.add_argument("--reviewer", help="Имя ответственного")
+    p.add_argument(
+        "--assess",
+        type=int,
+        help="Записать вывод комплаенса о применимости карточки к сегменту",
+    )
+    p.add_argument("--segment", help="Название сегмента из финансовой выгрузки")
+    p.add_argument(
+        "--effective-on",
+        type=date.fromisoformat,
+        help="Проверенная календарная дата начала действия",
+    )
+    p.add_argument("--applicability", choices=["applies", "unrelated"])
     args = p.parse_args(argv)
+    if args.assess is not None:
+        if not all(
+            v and v.strip()
+            for v in (args.segment, args.reviewer, args.note, args.applicability)
+        ):
+            p.error(
+                "Для --assess нужны --segment, --reviewer, --note и --applicability."
+            )
+        with closing(connect(args.db)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            current = db.execute(
+                """SELECT a.id FROM alerts a JOIN versions v ON v.id=a.version WHERE a.id=? AND
+              v.id=(SELECT x.id FROM versions x WHERE x.source=v.source AND x.key=v.key ORDER BY x.seen DESC,x.id DESC LIMIT 1)""",
+                (args.assess,),
+            ).fetchone()
+            if not current:
+                p.error("Карточка отсутствует или заменена новой версией документа.")
+            db.execute(
+                "INSERT INTO assessments(alert,segment,effective,note,reviewer,at,applicable) VALUES(?,?,?,?,?,?,?)",
+                (
+                    args.assess,
+                    args.segment.strip(),
+                    args.effective_on.isoformat() if args.effective_on else "",
+                    args.note.strip(),
+                    args.reviewer.strip(),
+                    utcnow(),
+                    args.applicability == "applies",
+                ),
+            )
+        return
     if args.resolve_gap:
         if not args.reviewer or not args.note:
             p.error("Для сверки нужны --reviewer и --note.")
@@ -347,6 +422,7 @@ def main(argv):
             "rss",
             "fr",
             "inspection",
+            "ofac",
         }:
             p.error("Укажите нормативный источник --source.")
         with closing(connect(args.db)) as db, db:
@@ -371,19 +447,30 @@ def main(argv):
             if not cursor.rowcount:
                 p.error("Открытое уведомление с этим номером не найдено.")
         return
+    lookback = args.reconcile_days
+    if lookback is None:
+        lookback = 3 if args.watch or args.notify_mac else 0
+    if not 0 <= lookback <= 30:
+        p.error("Диапазон автоматической сверки от 0 до 30 закрытых дней.")
     if args.interval < 60:
         p.error("Минимальный интервал опроса — 60 секунд.")
     while True:
         started = time.monotonic()
-        failures = poll(args.db)
+        failures = poll(args.db, notify=args.notify_mac)
         from .fulltext import enrich
 
         with closing(connect(args.db)) as db:
             if args.notify_mac:
-                notify_mac(db)
+                if not alerts.notify_mac(db):
+                    failures += 1
             enrich(db, args.fulltext_budget)
             if args.notify_mac:
-                notify_mac(db)
+                if not alerts.notify_mac(db):
+                    failures += 1
+            if lookback:
+                from .backfill import reconcile
+
+                failures += reconcile(db, lookback)
         from .context import market
         from .display import atomic, page, public_section
 

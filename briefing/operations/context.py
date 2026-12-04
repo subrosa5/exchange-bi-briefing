@@ -6,7 +6,8 @@ from datetime import date, timedelta
 from statistics import median
 from .finance import TZ, derived, totals
 from ..metrics import number
-from .sources import timestamp
+from .alerts import recent_publication
+from .sources import BY_ID, timestamp
 
 
 def market(quotes, asof):
@@ -27,7 +28,13 @@ def market(quotes, asof):
                 continue
         prices[q["source"]] = q
     usd = [q for q in prices.values() if q["pair"] == "USDT/USD"]
-    fx = prices.get("cbr_fx")
+    # При равной дате используем курс Банка России. Источник выбранного ориентира входит в отчёт.
+    candidates = [q for q in prices.values() if q["pair"] == "USD/RUB"]
+    fx = max(
+        candidates,
+        key=lambda q: (q["source_time"], q["source"] == "cbr_fx"),
+        default=None,
+    )
     cross = (
         median([(q["bid"] + q["ask"]) / 2 for q in usd]) * fx["bid"]
         if usd and fx
@@ -37,6 +44,7 @@ def market(quotes, asof):
         "direct": {s: q for s, q in prices.items() if q["pair"] == "USDT/RUB"},
         "cross": cross,
         "usd_sources": len(usd),
+        "fx_source": fx["source"] if fx else None,
         "fx_date": fx["source_time"] if fx else None,
         "fresh": prices,
     }
@@ -57,6 +65,7 @@ def priorities(fin, external, asof):
                 {
                     "rank": 2,
                     "impact": max(0, -delta),
+                    "margin_shortfall_rub": max(0, -delta),
                     "area": row["segment"],
                     "title": "Проверить клиентский поток и маржу",
                     "owner": "Руководитель направления",
@@ -66,23 +75,18 @@ def priorities(fin, external, asof):
             )
     for e in external["events"]:
         seen = timestamp(e.get("detected", e["seen"]))
-        fresh_bootstrap = True
-        if e["bootstrap"]:
-            try:
-                fresh_bootstrap = (
-                    timedelta(0)
-                    <= asof - timestamp(e["body"]["published"])
-                    <= timedelta(hours=24)
-                )
-            except ValueError:
-                fresh_bootstrap = False
-        if asof - seen > timedelta(days=2) or not fresh_bootstrap:
+        if e["bootstrap"] and not recent_publication(
+            e["body"]["published"], asof, BY_ID[e["source"]].region
+        ):
+            continue
+        if asof - seen > timedelta(days=2):
             continue
         cards.append(
             {
                 "rank": 0 if e["level"] == "Высокий" else 3,
                 "impact": 0,
                 "area": e["source"],
+                "alert_id": e["id"],
                 "title": e["body"]["title"],
                 "owner": "Комплаенс",
                 "reason": "Поступила публикация или новая версия, требуется оценка применимости.",
@@ -114,7 +118,7 @@ def priorities(fin, external, asof):
     return sorted(cards, key=lambda item: (item["rank"], -item["impact"]))
 
 
-def scenario(fin, path, external):
+def scenario(fin, path, external, archive_path=None):
     """Отдельная оценка последствий при согласованных предпосылках, с указанием события."""
     asof = timestamp(fin["as_of"])
     day = asof.astimezone(TZ).date()
@@ -133,10 +137,21 @@ def scenario(fin, path, external):
             volume, spread = float(row["volume_pct"]), float(row["spread_bps"])
             if approved > asof:
                 continue
+            evidence = row["evidence"]
+            observed = known.get(evidence)
+            if evidence.startswith("market:") and archive_path:
+                from .monitor import quote_at
+
+                source = evidence.removeprefix("market:")
+                quote = quote_at(archive_path, source, approved)
+                if quote and source in market([quote], approved)["fresh"]:
+                    observed = timestamp(quote["seen"])
+                else:
+                    observed = None
             if (
                 not row["reviewer"].strip()
-                or row["evidence"] not in known
-                or known[row["evidence"]] > approved
+                or observed is None
+                or observed > approved
                 or row["segment"] not in by_segment
                 or start > end
                 or not math.isfinite(volume)
@@ -153,7 +168,9 @@ def scenario(fin, path, external):
                     end,
                     volume,
                     spread,
-                    row["evidence"],
+                    evidence + " · " + observed.isoformat()
+                    if evidence.startswith("market:")
+                    else evidence,
                     row["reviewer"],
                     approved.isoformat(),
                 )
@@ -240,17 +257,31 @@ def comparisons(fin, ext, own_prices, asof):
                     }
                 )
         candidates = []
-        for e in ext["events"]:
+        for e in [*ext["events"], *ext.get("reviewed", [])]:
             d = e["body"]
-            if not d["published"]:
+            assessment = e.get("assessments", {}).get(seg)
+            if assessment and not assessment["applicable"]:
                 continue
-            try:
-                offset = (onset.date() - date.fromisoformat(d["published"][:10])).days
-            except ValueError:
-                continue
-            if -1 <= offset <= 3:
-                candidates.append(e)
-        for e in candidates[:3]:
+            if not assessment:
+                if e.get("ack") or e.get("assessments"):
+                    continue
+                if e.get("level") != "Высокий" and "цифровые активы" not in e.get(
+                    "tags", []
+                ):
+                    continue
+            relevant_dates = [
+                d["published"],
+                (assessment or {}).get("effective") or d.get("effective"),
+            ]
+            for value in relevant_dates:
+                if not value:
+                    continue
+                offset = (onset.date() - date.fromisoformat(value[:10])).days
+                if -1 <= offset <= 3:
+                    candidates.append((e, assessment))
+                    break
+        candidates.sort(key=lambda pair: pair[1] is None)
+        for e, assessment in candidates[:3]:
             d = e["body"]
             when = "Точное время публикации неизвестно."
             try:
@@ -261,7 +292,12 @@ def comparisons(fin, ext, own_prices, asof):
                 )
             except ValueError:
                 pass
-            if d.get("effective") and d["effective"][:10] > onset.date().isoformat():
+            effective = (assessment or {}).get("effective") or d.get("effective")
+            if assessment:
+                when += f" Проверка применимости к сегменту: {assessment['note']} (ответственный: {assessment['reviewer']})."
+            if effective:
+                when += " Дата действия: " + effective[:10] + "."
+            if effective and effective[:10] > onset.date().isoformat():
                 when += " Указанная дата действия наступает позже."
             output.append(
                 {
