@@ -26,7 +26,9 @@ def get_page(region, day, page):
             "PageSize": 100,
             "Index": page,
         }
-        data = json.loads(fetch_url(source, source.url + "?" + urlencode(params)))
+        data = json.loads(
+            fetch_url(source, source.url + "?" + urlencode(params), timeout=40)
+        )
         if data["items"] and int(data["currentPage"]) != page:
             raise ValueError("Каталог вернул другую страницу")
         items = []
@@ -59,7 +61,7 @@ def get_page(region, day, page):
         "order": "oldest",
     }
     url = source.url.split("?")[0] + "?" + urlencode(params)
-    raw = fetch_url(source, url)
+    raw = fetch_url(source, url, timeout=40)
     data = json.loads(raw)
     items = documents(source, raw) if data["results"] else []
     if any(d["published"] != stamp for d in items):

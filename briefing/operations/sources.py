@@ -235,7 +235,7 @@ def fetch(source):
         return fetch_url(source, url.replace("limit=100", "limit=1"))
 
 
-def fetch_url(source, url):
+def fetch_url(source, url, timeout=8):
     request = Request(
         url,
         headers={
@@ -244,7 +244,7 @@ def fetch_url(source, url):
         },
     )
     try:
-        with urlopen(request, timeout=8) as response:
+        with urlopen(request, timeout=timeout) as response:
             raw = response.read(12_000_001)
     except (URLError, TimeoutError) as error:
         if getattr(error, "code", None) or not shutil.which("curl"):
@@ -267,13 +267,13 @@ def fetch_url(source, url):
                 "--connect-timeout",
                 "5",
                 "--max-time",
-                "12",
+                str(timeout + 4),
                 "-H",
                 "Cache-Control: no-cache",
                 url,
             ],
             capture_output=True,
-            timeout=15,
+            timeout=timeout + 7,
         )
         if proc.returncode:
             raise ValueError(proc.stderr.decode(errors="replace").strip()) from error
