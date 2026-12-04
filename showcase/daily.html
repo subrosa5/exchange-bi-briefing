@@ -1,0 +1,233 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Оперативный обзор биржи</title><style>:root {
+    color-scheme:light;
+    --ink:#172e3b;
+    --muted:#4e646b;
+    --rule:#cbd8d6;
+    --green:#006552;
+    --paper:#f6f7f3;
+    --white:#fff;
+    --amber:#9a461c;
+}
+* {
+    box-sizing:border-box;
+}
+html {
+    scroll-behavior:smooth;
+}
+body {
+    margin:0;
+    color:var(--ink);
+    background:var(--paper);
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+.shell {
+    max-width:1140px;
+    margin:auto;
+    padding:0 40px;
+}
+header {
+    background:#122f39;
+    color:white;
+    padding:45px 0 42px;
+    border-bottom:5px solid #68c5a2;
+}
+.meta,.sub,.small {
+    font-size:.87rem;
+    color:var(--muted);
+}
+header .meta {
+    color:#c3dfd8;
+}
+.kicker {
+    text-transform:uppercase;
+    letter-spacing:.11em;
+    font-size:.73rem;
+    font-weight:700;
+    color:var(--green);
+}
+header h1 {
+    font-size:clamp(2rem,4vw,3.55rem);
+    line-height:1.04;
+    margin:16px 0 12px;
+    letter-spacing:-.045em;
+}
+h2 {
+    font-size:1.8rem;
+    line-height:1.15;
+    letter-spacing:-.03em;
+    margin:8px 0 18px;
+}
+h3 {
+    font-size:1.18rem;
+    line-height:1.3;
+    margin:0 0 10px;
+}
+p {
+    margin:6px 0 12px;
+}
+nav {
+    display:flex;
+    gap:22px;
+    border-bottom:1px solid var(--rule);
+    padding:16px 0;
+    flex-wrap:wrap;
+}
+a {
+    color:var(--green);
+    text-underline-offset:3px;
+}
+nav a {
+    font-size:.87rem;
+    font-weight:650;
+}
+section {
+    margin:34px 0;
+}
+article {
+    background:var(--white);
+    border:1px solid var(--rule);
+    padding:22px;
+    margin:12px 0;
+    border-radius:4px;
+}
+article .line {
+    margin:6px 0;
+}
+article .ask {
+    margin:13px 0 0;
+    padding-top:10px;
+    border-top:1px solid #e3ebe8;
+}
+.tag {
+    color:var(--green);
+    font-weight:650;
+}
+.cards {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+}
+.card {
+    padding:16px 18px;
+    background:#e6eeea;
+    border-top:3px solid var(--green);
+}
+.big {
+    font-size:1.7rem;
+    font-weight:730;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-.035em;
+}
+.scroll {
+    overflow-x:auto;
+}
+table {
+    width:100%;
+    border-collapse:collapse;
+    font-variant-numeric:tabular-nums;
+    background:var(--white);
+}
+td,th {
+    padding:10px 12px;
+    text-align:right;
+    border-bottom:1px solid var(--rule);
+    font-size:.88rem;
+}
+th {
+    background:#e7eeeb;
+    color:#324f53;
+}
+th:first-child,td:first-child {
+    text-align:left;
+}
+.alert {
+    color:var(--amber);
+    font-weight:700;
+}
+.ok {
+    color:var(--muted);
+}
+details {
+    border-bottom:1px solid var(--rule);
+    padding:12px 4px;
+}
+summary {
+    cursor:pointer;
+    color:var(--green);
+    font-weight:650;
+}
+details:target {
+    background:#eaf1ee;
+}
+footer {
+    margin:55px 0 36px;
+    color:var(--muted);
+    font-size:.85rem;
+}
+.chart {
+    display:flex;
+    align-items:end;
+    gap:5px;
+    height:85px;
+    margin:16px 0 2px;
+}
+.chart span {
+    background:#98bfb1;
+    flex:1;
+    min-width:3px;
+}
+.chart span:last-child {
+    background:var(--green);
+}
+.ends {
+    display:flex;
+    justify-content:space-between;
+    font-size:.75rem;
+    color:var(--muted);
+}
+@media(max-width:700px) {
+    .shell {
+        padding:0 16px;
+    }
+    .cards {
+        grid-template-columns:1fr;
+    }
+    nav {
+        gap:12px;
+    }
+    td,th {
+        padding:7px;
+    }
+    article {
+        padding:14px;
+    }
+}
+@media print {
+    body {
+        background:white;
+    }
+    header {
+        padding:12px 0;
+        background:white;
+        color:var(--ink);
+    }
+    header .meta {
+        color:var(--muted);
+    }
+    nav {
+        display:none;
+    }
+    section {
+        margin:16px 0;
+    }
+    article,.card {
+        break-inside:avoid;
+    }
+    .shell {
+        padding:0;
+    }
+    details {
+        display:none;
+    }
+}
+ h3{margin-top:16px} .scroll{margin-bottom:20px} td,th{white-space:normal} .scroll table{min-width:540px} .small{overflow-wrap:anywhere}</style><header><div class="shell"><div class="meta">Синтетические внутренние данные · срез 03.12.2026 14:00 МСК</div><h1>Оперативный обзор биржи</h1></div></header><main class="shell"><section><h2>Что требует внимания</h2><article><h3>Проверить клиентский поток и маржу</h3><b>Онлайн-обмен · Руководитель направления</b><p>Клиенты 420 → 306. Маржа 22 614 → 16 569 ₽.</p><p>Проверить доступность канала, изменение числа сделок и среднего чека. </p></article></section><section><h2>Прогноз продаж и маржи</h2><div class='scroll'><table><thead><tr><th scope='col'>Показатель</th><th scope='col'>Завтра</th><th scope='col'>Итог сегодня</th><th scope='col'>Следующие 7 дней</th><th scope='col'>Следующие 30 дней</th></tr></thead><tbody><tr><td>Клиентский поток · шт.</td><td>2 331</td><td>2 307,9</td><td>16 138,6</td><td>70 286</td></tr><tr><td>Продажи, сделок · шт.</td><td>1 583,8</td><td>1 572,2</td><td>10 982,3</td><td>47 873,3</td></tr><tr><td>Оборот · ₽</td><td>26 473 252,6</td><td>26 251 706,9</td><td>183 433 261</td><td>799 192 125,7</td></tr><tr><td>Торговые комиссии · ₽</td><td>19 490,7</td><td>19 535,8</td><td>133 267,9</td><td>571 959,1</td></tr><tr><td>Реализованный спред · ₽</td><td>121 484,2</td><td>117 841,2</td><td>864 262,5</td><td>3 874 846,4</td></tr><tr><td>Прямые расходы · ₽</td><td>61 976</td><td>60 323,5</td><td>439 144,3</td><td>1 960 508,5</td></tr><tr><td>Выручка · ₽</td><td>140 975</td><td>137 377</td><td>997 530,4</td><td>4 446 805,5</td></tr><tr><td>Маржа · ₽</td><td>78 999</td><td>77 053,5</td><td>558 386,1</td><td>2 486 297</td></tr><tr><td>Маржа к выручке · %</td><td>56</td><td>56,1</td><td>56</td><td>55,9</td></tr></tbody></table></div><p>Сегодня включает факт по закрытым часам и оценку остатка дня. Остальные горизонты начинаются завтра. Маржа в процентах рассчитана от выручки за весь период.</p></section><section><h2>Завтра относительно ожидаемого итога сегодня</h2><div class='scroll'><table><thead><tr><th scope='col'>Показатель</th><th scope='col'>Изменение, ₽</th><th scope='col'>Изменение, %</th></tr></thead><tbody><tr><td>Выручка</td><td>3 598</td><td>2,6</td></tr><tr><td>Маржа</td><td>1 945</td><td>2,5</td></tr></tbody></table></div></section><section><h2>Насколько прогноз ошибался</h2><div class='scroll'><table><thead><tr><th scope='col'>Горизонт</th><th scope='col'>Метод</th><th scope='col'>Точек выбора</th><th scope='col'>MAE профиля, ₽</th><th scope='col'>MAE с поправкой, ₽</th><th scope='col'>Ошибка выручки на отложенной точке, ₽</th><th scope='col'>Ошибка маржи, ₽</th></tr></thead><tbody><tr><td>Завтра</td><td>С поправкой на сегодня</td><td>4</td><td>4 164,3</td><td>3 321,5</td><td>240,3</td><td>101</td></tr><tr><td>Итог сегодня</td><td>С поправкой на сегодня</td><td>4</td><td>1 418,9</td><td>1 401,9</td><td>739,7</td><td>377,3</td></tr><tr><td>Следующие 7 дней</td><td>С поправкой на сегодня</td><td>4</td><td>27 829,7</td><td>19 368,9</td><td>12 042,5</td><td>6 902,3</td></tr><tr><td>Следующие 30 дней</td><td>С поправкой на сегодня</td><td>4</td><td>185 892,2</td><td>166 195,6</td><td>137 389,3</td><td>77 064,6</td></tr></tbody></table></div></section><section><h2>Отклонения внутри дня</h2><p>Норма — среднее тех же завершённых часов за четыре предыдущих одноимённых дня недели. Вклады показывают арифметику изменения маржи.</p><article><h3>Онлайн-обмен</h3><div class='scroll'><table><thead><tr><th scope='col'>Показатель</th><th scope='col'>Норма к этому часу</th><th scope='col'>Факт</th><th scope='col'>Изменение</th></tr></thead><tbody><tr><td>Клиентский поток</td><td>419,5</td><td>306</td><td>-113,5</td></tr><tr><td>Продажи, сделок</td><td>284</td><td>207</td><td>-77</td></tr><tr><td>Оборот</td><td>4 760 945,2</td><td>3 488 132</td><td>-1 272 813,2</td></tr><tr><td>Торговые комиссии</td><td>2 142,4</td><td>1 569,6</td><td>-572,8</td></tr><tr><td>Реализованный спред</td><td>39 039,8</td><td>28 602,7</td><td>-10 437</td></tr><tr><td>Прямые расходы</td><td>18 567,7</td><td>13 603,7</td><td>-4 964</td></tr><tr><td>Выручка</td><td>41 182,2</td><td>30 172,3</td><td>-11 009,8</td></tr><tr><td>Маржа</td><td>22 614,5</td><td>16 568,6</td><td>-6 045,9</td></tr><tr><td>Маржа к выручке</td><td>54,9</td><td>54,9</td><td>0</td></tr></tbody></table></div><div class='scroll'><table><thead><tr><th scope='col'>Вклад в изменение маржи</th><th scope='col'>₽</th></tr></thead><tbody><tr><td>Число сделок</td><td>-11 165,6</td></tr><tr><td>Средний чек</td><td>155,8</td></tr><tr><td>Доход на рубль оборота</td><td>-0</td></tr><tr><td>Прямые расходы</td><td>4 964</td></tr></tbody></table></div></article><article><h3>Офисы</h3><div class='scroll'><table><thead><tr><th scope='col'>Показатель</th><th scope='col'>Норма к этому часу</th><th scope='col'>Факт</th><th scope='col'>Изменение</th></tr></thead><tbody><tr><td>Клиентский поток</td><td>325,5</td><td>345</td><td>19,5</td></tr><tr><td>Продажи, сделок</td><td>208</td><td>219</td><td>11</td></tr><tr><td>Оборот</td><td>3 723 188,1</td><td>3 909 137</td><td>185 948,9</td></tr><tr><td>Торговые комиссии</td><td>1 675,4</td><td>1 759,1</td><td>83,7</td></tr><tr><td>Реализованный спред</td><td>30 530,1</td><td>32 054,9</td><td>1 524,8</td></tr><tr><td>Прямые расходы</td><td>14 520,4</td><td>15 245,6</td><td>725,2</td></tr><tr><td>Выручка</td><td>32 205,6</td><td>33 814</td><td>1 608,5</td></tr><tr><td>Маржа</td><td>17 685,1</td><td>18 568,4</td><td>883,3</td></tr><tr><td>Маржа к выручке</td><td>54,9</td><td>54,9</td><td>0</td></tr></tbody></table></div><div class='scroll'><table><thead><tr><th scope='col'>Вклад в изменение маржи</th><th scope='col'>₽</th></tr></thead><tbody><tr><td>Число сделок</td><td>1 703,2</td></tr><tr><td>Средний чек</td><td>-94,7</td></tr><tr><td>Доход на рубль оборота</td><td>0</td></tr><tr><td>Прямые расходы</td><td>-725,2</td></tr></tbody></table></div></article><article><h3>Спот</h3><div class='scroll'><table><thead><tr><th scope='col'>Показатель</th><th scope='col'>Норма к этому часу</th><th scope='col'>Факт</th><th scope='col'>Изменение</th></tr></thead><tbody><tr><td>Клиентский поток</td><td>504,5</td><td>535</td><td>30,5</td></tr><tr><td>Продажи, сделок</td><td>362,2</td><td>383</td><td>20,8</td></tr><tr><td>Оборот</td><td>5 736 022,3</td><td>6 098 039,9</td><td>362 017,6</td></tr><tr><td>Торговые комиссии</td><td>6 309,6</td><td>6 707,8</td><td>398,2</td></tr><tr><td>Реализованный спред</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Прямые расходы</td><td>2 065</td><td>2 195,3</td><td>130,3</td></tr><tr><td>Выручка</td><td>6 309,6</td><td>6 707,8</td><td>398,2</td></tr><tr><td>Маржа</td><td>4 244,7</td><td>4 512,5</td><td>267,9</td></tr><tr><td>Маржа к выручке</td><td>67,3</td><td>67,3</td><td>-0</td></tr></tbody></table></div><div class='scroll'><table><thead><tr><th scope='col'>Вклад в изменение маржи</th><th scope='col'>₽</th></tr></thead><tbody><tr><td>Число сделок</td><td>361,4</td></tr><tr><td>Средний чек</td><td>36,8</td></tr><tr><td>Доход на рубль оборота</td><td>-0</td></tr><tr><td>Прямые расходы</td><td>-130,3</td></tr></tbody></table></div></article></section><section><h2>Почему могло возникнуть отклонение</h2><article><h3>Онлайн-обмен · Внутреннее сравнение</h3><p>Начало серии из двух слабых часов: 03.12 08:00 МСК. Сегменты без такой серии: Офисы, Спот. Проверить доступность канала, конверсию и состав клиентов.</p></article></section><section><h2>Рынок и регулирование</h2><p>К этому срезу нет собранных внешних данных. Доступность источников и новые акты пока неизвестны.</p></section></main></html>

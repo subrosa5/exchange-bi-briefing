@@ -14,7 +14,16 @@ ROOT = Path(__file__).resolve().parent
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    if sys.argv[1:2] == ["backfill"]:
+        from briefing.operations.backfill import main as backfill
+        return backfill(sys.argv[2:])
+    if sys.argv[1:2] == ["daily"]:
+        from briefing.operations.cli import daily
+        return daily(sys.argv[2:])
+    if sys.argv[1:2] == ["monitor"]:
+        from briefing.operations.monitor import main as monitor
+        return monitor(sys.argv[2:])
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Дополнительные команды: daily --help, monitor --help, backfill --help.")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--input", type=Path, help="Папка с CSV/XLSX")
     source.add_argument("--database", type=Path, help="SQLite, открывается только на чтение")
